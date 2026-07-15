@@ -1,0 +1,56 @@
+{
+  "type": "record",
+  "name": "WeatherEvent",
+  "namespace": "com.andrea.kappa.weather",
+  "doc": "Evento meteorológico obtenido desde Open-Meteo.",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "location_id",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "latitude",
+      "type": "double"
+    },
+    {
+      "name": "longitude",
+      "type": "double"
+    },
+    {
+      "name": "temperature_c",
+      "type": "double"
+    },
+    {
+      "name": "relative_humidity_pct",
+      "type": "double"
+    },
+    {
+      "name": "wind_speed_kmh",
+      "type": "double"
+    },
+    {
+      "name": "wind_direction_deg",
+      "type": "double"
+    },
+    {
+      "name": "weather_code",
+      "type": "int"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "default": "open-meteo"
+    }
+  ]
+}

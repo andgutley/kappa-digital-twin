@@ -1,0 +1,69 @@
+{
+  "type": "record",
+  "name": "TurbineEvent",
+  "namespace": "com.andrea.kappa.turbine",
+  "doc": "Evento generado por el gemelo digital simulado de un aerogenerador.",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "turbine_id",
+      "type": "string"
+    },
+    {
+      "name": "location_id",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "wind_speed_ms",
+      "type": "double"
+    },
+    {
+      "name": "rotor_rpm",
+      "type": "double"
+    },
+    {
+      "name": "power_kw",
+      "type": "double"
+    },
+    {
+      "name": "nacelle_temperature_c",
+      "type": "double"
+    },
+    {
+      "name": "vibration_mm_s",
+      "type": "double"
+    },
+    {
+      "name": "blade_pitch_deg",
+      "type": "double"
+    },
+    {
+      "name": "operating_status",
+      "type": {
+        "type": "enum",
+        "name": "OperatingStatus",
+        "symbols": [
+          "RUNNING",
+          "WARNING",
+          "STOPPED",
+          "MAINTENANCE"
+        ]
+      }
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "default": "digital-twin"
+    }
+  ]
+}
