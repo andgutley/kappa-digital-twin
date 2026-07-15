@@ -12,8 +12,8 @@
 
 - [x] Configurar Apache Kafka en modo KRaft.
 - [x] Crear los topics de Kafka.
-- [ ] Corregir y validar el healthcheck de Kafka.
-- [ ] Levantar MongoDB.
+- [x] Corregir y validar el healthcheck de Kafka.
+- [x] Levantar MongoDB.
 - [ ] Levantar Apache NiFi.
 - [ ] Añadir Apache Spark oficial.
 
