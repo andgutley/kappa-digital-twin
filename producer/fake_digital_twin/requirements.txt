@@ -1,3 +1,4 @@
 # Dependencias del gemelo digital
 requests
 fastavro
+kafka-python

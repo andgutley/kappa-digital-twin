@@ -34,11 +34,11 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1
-      interval: 20s
-      timeout: 20s
+        - bash -c 'echo > /dev/tcp/127.0.0.1/9092'
+      interval: 15s
+      timeout: 5s
       retries: 10
-      start_period: 40s
+      start_period: 30s
 
     networks:
       - kappa-network
@@ -62,18 +62,14 @@ services:
 
     healthcheck:
       test:
-        - CMD-SHELL
-        - >
-          mongosh --quiet
-          --username "$${MONGO_INITDB_ROOT_USERNAME}"
-          --password "$${MONGO_INITDB_ROOT_PASSWORD}"
-          --authenticationDatabase admin
-          --eval "db.adminCommand({ ping: 1 })"
-          >/dev/null 2>&1
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --username \"$${MONGO_INITDB_ROOT_USERNAME}\" --password \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'"
+        ]
       interval: 15s
-      timeout: 10s
-      retries: 10
-      start_period: 30s
+      timeout: 20s
+      retries: 15
+      start_period: 90s
 
     networks:
       - kappa-network
@@ -89,6 +85,7 @@ services:
 
     environment:
       NIFI_WEB_HTTPS_PORT: 8443
+      NIFI_WEB_PROXY_HOST: "localhost:8443,127.0.0.1:8443"
       SINGLE_USER_CREDENTIALS_USERNAME: "${NIFI_USERNAME}"
       SINGLE_USER_CREDENTIALS_PASSWORD: "${NIFI_PASSWORD}"
 
@@ -96,6 +93,7 @@ services:
       NIFI_JVM_HEAP_MAX: 1536m
 
     volumes:
+      - nifi_conf:/opt/nifi/nifi-current/conf
       - nifi_database_repository:/opt/nifi/nifi-current/database_repository
       - nifi_flowfile_repository:/opt/nifi/nifi-current/flowfile_repository
       - nifi_content_repository:/opt/nifi/nifi-current/content_repository
@@ -125,7 +123,57 @@ services:
       LOCATION_ID: "${LOCATION_ID:-barakaldo-wind-farm}"
       INITIAL_WIND_SPEED_MS: "${INITIAL_WIND_SPEED_MS:-8.0}"
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      KAFKA_TOPIC: "turbine-events"
+    volumes:
+      - ./schemas:/app/schemas:ro
+    networks:
+      - kappa-network
 
+  spark:
+    build: ./spark
+    image: kappa-spark-custom
+    container_name: kappa-spark
+
+    command:
+      - /bin/bash
+      - -c
+      - >
+        /opt/spark/bin/spark-submit
+        --packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.3
+        /opt/spark/apps/kafka_to_mongo.py
+
+    volumes:
+      - ./spark/apps:/opt/spark/apps
+      - ./spark/checkpoints:/opt/spark/checkpoints
+      - ./schemas:/opt/spark/schemas:ro
+      - ./data/parquet:/opt/spark/data/parquet
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - kappa-network
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    container_name: kappa-dashboard
+    restart: unless-stopped
+    environment:
+      KAFKA_BROKER: kafka:9092
+      WEATHER_TOPIC: weather-events
+      TURBINE_TOPIC: turbine-events
+      ALERT_TOPIC: turbine-alerts
+    ports:
+      - "8501:8501"
+    depends_on:
+      kafka:
+        condition: service_healthy
     networks:
       - kappa-network
 
@@ -137,6 +185,7 @@ networks:
 volumes:
   kafka_data:
   mongodb_data:
+  nifi_conf:
   nifi_database_repository:
   nifi_flowfile_repository:
   nifi_content_repository:

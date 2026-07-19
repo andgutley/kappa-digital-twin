@@ -1,8 +1,43 @@
+# Variables de entorno y credenciales
 .env
+.env.*
+
+# Permitir la plantilla pública
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
+
+# Datos generados por Spark
 data/parquet/*
+!data/parquet/.gitkeep
+
 data/checkpoints/*
+!data/checkpoints/.gitkeep
+
+spark/checkpoints/*
+!spark/checkpoints/.gitkeep
+
+# Logs
 logs/
+*.log
+
+# Copias de seguridad y temporales
+*.bak
+*.backup
+*.tmp
+*~
+*.backup-*
+
+# Copias locales
+nifi/backup-local/
+backups/
+
+# Sistema operativo y editores
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
